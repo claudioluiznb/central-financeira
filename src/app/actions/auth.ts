@@ -57,5 +57,7 @@ export async function changePassword(_: ActionState, form: FormData): Promise<Ac
   await createSession(user.id);
   await audit(user.id, "senha.trocar", "trocou a própria senha");
   revalidatePath("/", "layout");
+  // Troca obrigatória do primeiro acesso: segue direto para o sistema.
+  if (row.mustChangePassword) redirect("/");
   return { ok: true, message: "Senha alterada." };
 }

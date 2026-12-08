@@ -1,15 +1,13 @@
 /** Cria as operações, as categorias padrão e o usuário proprietário. Pode rodar mais de uma vez. */
 import "dotenv/config";
 import bcrypt from "bcryptjs";
-import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
-import { pgOptions } from "../src/lib/db/options";
+import { connect } from "../src/lib/db/connect";
 import { sql } from "drizzle-orm";
 import * as schema from "../src/lib/db/schema";
 import { DEFAULT_ENTITIES } from "../src/lib/db/defaults";
 
-const client = postgres(process.env.DATABASE_URL!, pgOptions(process.env.DATABASE_URL!, 1));
-const db = drizzle(client, { schema });
+const { db, close, local } = await connect(1);
+const client = { end: close };
 
 for (const [i, e] of DEFAULT_ENTITIES.entries()) {
   const [row] = await db
@@ -23,8 +21,11 @@ for (const [i, e] of DEFAULT_ENTITIES.entries()) {
     .onConflictDoNothing();
 }
 
-const email = (process.env.SEED_OWNER_EMAIL ?? "").trim().toLowerCase();
-const password = process.env.SEED_OWNER_PASSWORD ?? "";
+// No modo local (teste no PC), sem configuração, cria um acesso padrão que exige troca de senha.
+const LOCAL_DEFAULT = { email: "admin@local.test", password: "trocar123" };
+const useLocalDefault = local && !process.env.SEED_OWNER_EMAIL;
+const email = (useLocalDefault ? LOCAL_DEFAULT.email : (process.env.SEED_OWNER_EMAIL ?? "")).trim().toLowerCase();
+const password = useLocalDefault ? LOCAL_DEFAULT.password : (process.env.SEED_OWNER_PASSWORD ?? "");
 const [anyOwner] = await db.select({ id: schema.users.id }).from(schema.users).where(sql`${schema.users.isOwner}`).limit(1);
 if (!email || password.length < 8) {
   if (anyOwner) {
@@ -44,8 +45,10 @@ if (!existing.length) {
     passwordHash: await bcrypt.hash(password, 11),
     isOwner: true,
     jobTitle: "Proprietário",
+    mustChangePassword: useLocalDefault,
   });
   console.log(`Proprietário criado: ${email}`);
+  if (useLocalDefault) console.log(`Primeiro acesso: e-mail ${email} · senha ${password} (o sistema pede para trocar).`);
 } else {
   console.log("Proprietário já existe.");
 }

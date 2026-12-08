@@ -13,9 +13,12 @@
     "db:migrate": "tsx scripts/migrate.mts",
     "db:seed": "tsx scripts/seed.mts",
     "db:demo": "tsx scripts/demo.mts",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "local": "node scripts/local.mjs",
+    "local:demo": "node scripts/local.mjs --demo"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "bcryptjs": "^3.0.3",
     "drizzle-orm": "^0.45.4",
     "next": "^15.5.29",

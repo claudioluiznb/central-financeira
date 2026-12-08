@@ -1,10 +1,16 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { changePassword } from "@/app/actions/auth";
 
 export function PasswordForm() {
   const [state, action, pending] = useActionState(changePassword, null);
+  const router = useRouter();
+  // Atualiza a tela depois de trocar a senha.
+  useEffect(() => {
+    if (state?.ok) router.refresh();
+  }, [state, router]);
   return (
     <form action={action} className="space-y-3 max-w-sm">
       <div><label className="label">Senha atual</label><input name="current" type="password" className="input" required autoComplete="current-password" /></div>

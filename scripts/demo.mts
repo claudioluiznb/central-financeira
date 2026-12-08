@@ -4,16 +4,22 @@
  */
 import "dotenv/config";
 import bcrypt from "bcryptjs";
-import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
-import { pgOptions } from "../src/lib/db/options";
+import { connect } from "../src/lib/db/connect";
 import { eq } from "drizzle-orm";
 import * as schema from "../src/lib/db/schema";
 
 if (process.env.NODE_ENV === "production") throw new Error("Não use dados de demonstração em produção.");
-const client = postgres(process.env.DATABASE_URL!, pgOptions(process.env.DATABASE_URL!, 1));
-const db = drizzle(client, { schema });
+// Usa o mês atual como último mês dos dados, para o painel já abrir com números.
+const now = new Date();
+const ym = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+const { db, close } = await connect(1);
+const client = { end: close };
 
+if ((await db.select({ id: schema.accounts.id }).from(schema.accounts).limit(1)).length) {
+  console.log("Já existem contas cadastradas: dados de demonstração não foram adicionados.");
+  await close();
+  process.exit(0);
+}
 const ents = await db.select().from(schema.entities);
 const E = Object.fromEntries(ents.map((e) => [e.slug, e]));
 const cats = await db.select().from(schema.categories);
@@ -29,8 +35,8 @@ const pesBank = await acc("pessoal", "Banco C · conta pessoal", "corrente", 25_
 await acc("pessoal", "Investimentos (CDB + Tesouro)", "investimento", 318_600_00);
 await acc("pessoal", "Cartão Black final 4821", "cartao", 0, { cardClosingDay: 5, cardDueDay: 15, cardLimitCents: 30_000_00 });
 
-const months = ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"];
-const today = "2026-12-08";
+const months = Array.from({ length: 6 }, (_, i) => ym(new Date(now.getFullYear(), now.getMonth() - 5 + i, 1)));
+const today = `${ym(now)}-${String(now.getDate()).padStart(2, "0")}`;
 const rows: (typeof schema.transactions.$inferInsert)[] = [];
 const add = (slug: string, type: "receita" | "despesa", categoryName: string, description: string, cents: number, month: string, day: number, account: number, counterparty?: string) => {
   const due = `${month}-${String(day).padStart(2, "0")}`;

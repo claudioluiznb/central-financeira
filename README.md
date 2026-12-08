@@ -2,6 +2,22 @@
 
 Sistema financeiro único para **TedPay**, **CLTECH** e **finanças pessoais**: cada operação fica separada, mas tudo é gerido num lugar só, com acesso controlado por pessoa.
 
+## ▶ Testar no seu computador (sem instalar banco de dados)
+
+1. **Instale o Node.js** (versão LTS) pelo site https://nodejs.org: é só avançar no instalador.
+2. **Baixe o sistema:** nesta página do GitHub, clique no botão verde **Code → Download ZIP** e descompacte a pasta onde preferir (ex.: Documentos).
+3. **Inicie:**
+   - **Windows:** dê dois cliques em **`Iniciar (Windows).bat`**. Se o Windows mostrar um aviso azul, clique em *Mais informações → Executar assim mesmo*.
+   - **Mac:** clique com o botão direito em **`Iniciar (Mac).command`** → *Abrir* (só na primeira vez).
+4. Na primeira vez ele instala os componentes e compila o sistema (alguns minutos). Depois o navegador abre sozinho em **http://localhost:3000**.
+5. **Primeiro acesso:** e-mail `admin@local.test`, senha `trocar123`. O sistema pede para você criar a sua senha.
+
+Para desligar, feche a janela preta. Para ligar de novo, repita o passo 3: seus dados continuam lá.
+
+- Os dados ficam na pasta **`dados-locais`**, dentro da pasta do sistema. Apague essa pasta para começar do zero.
+- Quer ver o sistema já preenchido com **dados fictícios**? Na primeira vez, em vez do passo 3, abra o terminal na pasta e rode `npm install` e depois `npm run local:demo`.
+- O sistema roda só no seu computador: ninguém de fora acessa.
+
 ## O que tem na versão 1
 
 | Área | O que faz |
@@ -19,13 +35,13 @@ As permissões são verificadas **no servidor** em toda tela e toda ação: quem
 ## Tecnologia
 
 - Next.js 15 (React 19) + TypeScript + Tailwind CSS
-- PostgreSQL (funciona com Supabase, Neon ou qualquer Postgres) via Drizzle ORM
+- PostgreSQL (Supabase, Neon ou qualquer Postgres) via Drizzle ORM; no teste local, PostgreSQL embutido (PGlite), sem instalar nada
 - Senhas com bcrypt; sessões em cookie `httpOnly` guardadas no banco
 - Valores em centavos (inteiros): sem erro de arredondamento
 
-## Rodar no computador
+## Rodar com PostgreSQL (desenvolvimento)
 
-Requisitos: Node.js 20+ e um PostgreSQL.
+Requisitos: Node.js 20+ e um PostgreSQL. (Sem `DATABASE_URL`, o sistema usa o banco embutido, como no teste acima.)
 
 ```bash
 npm install
@@ -45,8 +61,8 @@ Testes automáticos: `npm test`.
 1. **Banco:** crie um projeto no Supabase. Em *Project Settings → Database*, copie a *connection string* do **pooler (Transaction, porta 6543)**.
 2. **Código:** suba este repositório para o GitHub (privado).
 3. **Vercel:** importe o repositório e configure a variável `DATABASE_URL` com a string do passo 1.
-4. **Tabelas e usuário:** no seu computador, com o `.env` apontando para o banco do Supabase, rode `npm run db:migrate` e `npm run db:seed`.
-5. Acesse o endereço gerado pela Vercel e entre com o e-mail e a senha definidos no `.env`. **Troque a senha** em *Minha conta*.
+4. **Primeiro usuário:** ainda na Vercel, crie também `SEED_OWNER_NAME`, `SEED_OWNER_EMAIL` e `SEED_OWNER_PASSWORD`. A cada publicação o sistema cria/atualiza as tabelas sozinho (`vercel-build`) e, na primeira, cria esse usuário.
+5. Acesse o endereço gerado pela Vercel, entre com esse e-mail e senha e **troque a senha** em *Minha conta*. Depois você pode apagar `SEED_OWNER_PASSWORD` da Vercel.
 
 Custo inicial: os planos gratuitos da Vercel e do Supabase atendem bem o começo.
 
@@ -74,7 +90,7 @@ src/app/(app)/        telas (painel, lançamentos, contas, cartões, relatórios
 src/app/actions/      ações do servidor (todas checam permissão)
 src/lib/permissions.ts  regras de acesso (funções puras, testadas)
 src/lib/import/       leitura de CSV/OFX e classificação de faturas
-src/lib/db/           esquema do banco e categorias padrão
+src/lib/db/           esquema do banco, conexão (online ou local) e categorias padrão
 drizzle/              migrações SQL
 scripts/              migrate, seed e dados de demonstração
 tests/                testes automáticos
