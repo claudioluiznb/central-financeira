@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-ink: #191919;
+  --color-ink2: #5f6672;
+  --color-ink3: #8a909b;
+  --color-line: #e7e9ee;
+  --color-page: #f4f6f9;
+  --color-side: #0f1a2b;
+  --color-side2: #16243a;
+  --color-brand: #257de0;
+  --color-good: #006c10;
+  --color-crit: #c62f30;
+  --color-ai: #6a4ce2;
+}
+
+html, body { background: var(--color-page); color: var(--color-ink); }
+.num { font-variant-numeric: tabular-nums; }
+
+.card { @apply bg-white border border-line rounded-xl p-4; }
+.btn { @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-line bg-white px-3 py-2 text-[13px] font-semibold text-ink hover:bg-gray-50 disabled:opacity-50 cursor-pointer whitespace-nowrap; }
+.btn-primary { @apply bg-brand border-brand text-white hover:bg-[#1b64be]; }
+.btn-danger { @apply text-crit hover:bg-red-50; }
+.btn-sm { @apply px-2 py-1 text-xs rounded-md; }
+.input { @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-[13px] outline-none focus:border-brand focus:ring-2 focus:ring-brand/15; }
+.label { @apply block text-xs font-medium text-ink2 mb-1; }
+.pill { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap; }
+.pill-good { @apply bg-[#e3f5e6] text-good; }
+.pill-warn { @apply bg-[#fff4d6] text-[#8a5a00]; }
+.pill-crit { @apply bg-[#fdeaea] text-crit; }
+.pill-gray { @apply bg-[#eef0f3] text-[#4d5560]; }
+.pill-blue { @apply bg-[#e4effc] text-[#1b64be]; }
+.pill-violet { @apply bg-[#ece8fc] text-[#5136c4]; }
+.th { @apply text-left text-[11.5px] font-medium text-ink2 px-2 py-2 border-b border-line whitespace-nowrap; }
+.td { @apply px-2 py-2 border-b border-[#f0f1f4] text-[13px]; }
