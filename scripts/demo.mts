@@ -6,11 +6,12 @@ import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
+import { pgOptions } from "../src/lib/db/options";
 import { eq } from "drizzle-orm";
 import * as schema from "../src/lib/db/schema";
 
 if (process.env.NODE_ENV === "production") throw new Error("Não use dados de demonstração em produção.");
-const client = postgres(process.env.DATABASE_URL!, { max: 1, prepare: false });
+const client = postgres(process.env.DATABASE_URL!, pgOptions(process.env.DATABASE_URL!, 1));
 const db = drizzle(client, { schema });
 
 const ents = await db.select().from(schema.entities);

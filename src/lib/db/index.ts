@@ -1,14 +1,14 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema";
+import { pgOptions } from "./options";
 
 const globalForDb = globalThis as unknown as { pg?: ReturnType<typeof postgres> };
 
 function client() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL não configurada");
-  // `prepare: false` mantém compatibilidade com poolers (Supabase/Neon).
-  return postgres(url, { max: 10, prepare: false });
+  return postgres(url, pgOptions(url));
 }
 
 export const pg = globalForDb.pg ?? client();
